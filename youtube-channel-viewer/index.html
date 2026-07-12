@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Channel Viewer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', Arial, sans-serif;
+            background-color: #0f0f0f;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 56px;
+            background-color: #0f0f0f;
+            border-bottom: 1px solid #303030;
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 20px;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #ff0000, #cc0000);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 56px;
+            left: 0;
+            width: 240px;
+            height: calc(100vh - 56px);
+            background-color: #0f0f0f;
+            border-right: 1px solid #303030;
+            padding: 12px;
+            overflow-y: auto;
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            padding: 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .sidebar-item:hover {
+            background-color: #272727;
+        }
+
+        .sidebar-item.active {
+            background-color: #272727;
+        }
+
+        .sidebar-icon {
+            width: 24px;
+            height: 24px;
+            background-color: #3ea6ff;
+            border-radius: 4px;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 240px;
+            margin-top: 56px;
+            padding: 24px;
+            min-height: calc(100vh - 56px);
+        }
+
+        /* Connection Form */
+        .connection-form {
+            background-color: #1e1e1e;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .form-title {
+            font-size: 20px;
+            margin-bottom: 16px;
+            color: #fff;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #aaa;
+            font-size: 14px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            background-color: #121212;
+            border: 1px solid #303030;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #3ea6ff;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            background-color: #3ea6ff;
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn:hover {
+            background-color: #65b8ff;
+        }
+
+        .btn:disabled {
+            background-color: #303030;
+            color: #666;
+            cursor: not-allowed;
+        }
+
+        /* Channel Info */
+        .channel-info {
+            display: none;
+            background-color: #1e1e1e;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .channel-header {
+            display: flex;
+            gap: 24px;
+            align-items: flex-start;
+        }
+
+        .channel-avatar {
+            width: 128px;
+            height: 128px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .channel-details {
+            flex: 1;
+        }
+
+        .channel-name {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .channel-handle {
+            color: #aaa;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .channel-stats {
+            display: flex;
+            gap: 24px;
+            color: #aaa;
+            font-size: 14px;
+        }
+
+        .channel-description {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid #303030;
+            color: #aaa;
+            line-height: 1.6;
+        }
+
+        /* Videos Grid */
+        .videos-section {
+            display: none;
+        }
+
+        .section-title {
+            font-size: 20px;
+            margin-bottom: 16px;
+        }
+
+        .videos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 16px;
+        }
+
+        .video-card {
+            background-color: #1e1e1e;
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .video-card:hover {
+            transform: scale(1.02);
+        }
+
+        .video-thumbnail {
+            width: 100%;
+            aspect-ratio: 16/9;
+            object-fit: cover;
+        }
+
+        .video-info {
+            padding: 12px;
+        }
+
+        .video-title {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .video-meta {
+            color: #aaa;
+            font-size: 12px;
+        }
+
+        /* Loading */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 48px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #303030;
+            border-top-color: #3ea6ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Error */
+        .error-message {
+            display: none;
+            background-color: #ff4444;
+            color: #fff;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: none;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .tab {
+            padding: 8px 16px;
+            background-color: transparent;
+            border: none;
+            color: #aaa;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: background-color 0.2s;
+        }
+
+        .tab:hover {
+            background-color: #272727;
+        }
+
+        .tab.active {
+            background-color: #272727;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="logo">
+            <div class="logo-icon">▶</div>
+            <span>YouTube Channel Viewer</span>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-item active">
+            <div class="sidebar-icon"></div>
+            <span>Home</span>
+        </div>
+        <div class="sidebar-item">
+            <div class="sidebar-icon"></div>
+            <span>Videos</span>
+        </div>
+        <div class="sidebar-item">
+            <div class="sidebar-icon"></div>
+            <span>Playlists</span>
+        </div>
+        <div class="sidebar-item">
+            <div class="sidebar-icon"></div>
+            <span>About</span>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Error Message -->
+        <div class="error-message" id="errorMessage"></div>
+
+        <!-- Connection Form -->
+        <div class="connection-form" id="connectionForm">
+            <h2 class="form-title">Connect Your YouTube Channel</h2>
+            
+            <div class="form-group">
+                <label class="form-label">Channel Name</label>
+                <input type="text" class="form-input" id="channelName" placeholder="Enter channel name">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Channel URL or ID</label>
+                <input type="text" class="form-input" id="channelUrl" placeholder="https://www.youtube.com/@channel or UC...">
+            </div>
+
+            <button class="btn" id="connectBtn" onclick="connectChannel()">Connect Channel</button>
+        </div>
+
+        <!-- Loading -->
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Fetching channel data...</p>
+        </div>
+
+        <!-- Channel Info -->
+        <div class="channel-info" id="channelInfo">
+            <div class="channel-header">
+                <img class="channel-avatar" id="channelAvatar" src="" alt="Channel Avatar">
+                <div class="channel-details">
+                    <h1 class="channel-name" id="channelNameDisplay"></h1>
+                    <p class="channel-handle" id="channelHandle"></p>
+                    <div class="channel-stats">
+                        <span id="subscriberCount"></span>
+                        <span id="videoCount"></span>
+                        <span id="viewCount"></span>
+                    </div>
+                    <p class="channel-description" id="channelDescription"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs" id="tabs">
+            <button class="tab active" onclick="switchTab('videos')">Videos</button>
+            <button class="tab" onclick="switchTab('playlists')">Playlists</button>
+            <button class="tab" onclick="switchTab('about')">About</button>
+        </div>
+
+        <!-- Videos Section -->
+        <div class="videos-section" id="videosSection">
+            <h2 class="section-title">Videos</h2>
+            <div class="videos-grid" id="videosGrid"></div>
+        </div>
+    </div>
+
+    <script>
+        const { ipcRenderer } = require('electron');
+
+        let currentChannel = null;
+        let currentChannelData = null;
+
+        async function connectChannel() {
+            const channelInput = document.getElementById('channelUrl').value.trim();
+            const channelNameInput = document.getElementById('channelName').value.trim();
+
+            if (!channelInput) {
+                showError('Please enter a channel URL or ID');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('connectionForm').style.display = 'none';
+            document.getElementById('loading').style.display = 'block';
+            hideError();
+
+            try {
+                // Construct YouTube URL if needed
+                let channelUrl = channelInput;
+                if (!channelInput.startsWith('http')) {
+                    if (channelInput.startsWith('@')) {
+                        channelUrl = `https://www.youtube.com/${channelInput}`;
+                    } else if (channelInput.startsWith('UC')) {
+                        channelUrl = `https://www.youtube.com/channel/${channelInput}`;
+                    } else {
+                        channelUrl = `https://www.youtube.com/@${channelInput}`;
+                    }
+                }
+
+                // Get channel info
+                const result = await ipcRenderer.invoke('get-channel-info', channelUrl);
+                
+                if (result.success) {
+                    currentChannelData = result.data;
+                    displayChannelInfo(result.data, channelNameInput);
+                    
+                    // Get videos
+                    await loadVideos(channelUrl);
+                } else {
+                    showError('Failed to fetch channel data: ' + result.error);
+                    document.getElementById('connectionForm').style.display = 'block';
+                }
+            } catch (error) {
+                showError('Error: ' + error.message);
+                document.getElementById('connectionForm').style.display = 'block';
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+
+        function displayChannelInfo(data, customName) {
+            const channelInfo = document.getElementById('channelInfo');
+            
+            // Set avatar
+            const avatar = document.getElementById('channelAvatar');
+            if (data.thumbnail) {
+                avatar.src = data.thumbnail;
+            } else {
+                avatar.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><circle cx="64" cy="64" r="64" fill="%233ea6ff"/></svg>';
+            }
+
+            // Set name
+            document.getElementById('channelNameDisplay').textContent = customName || data.channel || data.uploader || 'Unknown Channel';
+            
+            // Set handle
+            document.getElementById('channelHandle').textContent = data.channel_id ? `@${data.channel}` : '';
+
+            // Set stats
+            document.getElementById('subscriberCount').textContent = data.channel_follower_count ? `${data.channel_follower_count.toLocaleString()} subscribers` : '';
+            document.getElementById('videoCount').textContent = data.playlist_count ? `${data.playlist_count} videos` : '';
+            document.getElementById('viewCount').textContent = data.view_count ? `${data.view_count.toLocaleString()} views` : '';
+
+            // Set description
+            document.getElementById('channelDescription').textContent = data.description || 'No description available';
+
+            channelInfo.style.display = 'block';
+            document.getElementById('tabs').style.display = 'flex';
+            document.getElementById('videosSection').style.display = 'block';
+        }
+
+        async function loadVideos(channelUrl) {
+            try {
+                const result = await ipcRenderer.invoke('get-channel-videos', channelUrl, 50);
+                
+                if (result.success) {
+                    displayVideos(result.data);
+                }
+            } catch (error) {
+                console.error('Failed to load videos:', error);
+            }
+        }
+
+        function displayVideos(videos) {
+            const videosGrid = document.getElementById('videosGrid');
+            videosGrid.innerHTML = '';
+
+            videos.forEach(video => {
+                const videoCard = document.createElement('div');
+                videoCard.className = 'video-card';
+                
+                const thumbnail = video.thumbnail || video.thumbnails?.[0]?.url || 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><rect fill="%23303030" width="320" height="180"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="%23666" font-size="24">No Thumbnail</text></svg>';
+                
+                videoCard.innerHTML = `
+                    <img class="video-thumbnail" src="${thumbnail}" alt="${video.title || 'Video'}">
+                    <div class="video-info">
+                        <h3 class="video-title">${video.title || 'Untitled Video'}</h3>
+                        <div class="video-meta">
+                            ${video.view_count ? `${video.view_count.toLocaleString()} views` : ''}
+                            ${video.upload_date ? ' • ' + video.upload_date : ''}
+                        </div>
+                    </div>
+                `;
+
+                videoCard.onclick = () => openVideo(video);
+                videosGrid.appendChild(videoCard);
+            });
+        }
+
+        function openVideo(video) {
+            const url = video.url || video.webpage_url;
+            if (url) {
+                require('electron').shell.openExternal(url);
+            }
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // For now, only videos tab is implemented
+            if (tab !== 'videos') {
+                showInfo('This tab is under construction');
+            }
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+
+        function hideError() {
+            document.getElementById('errorMessage').style.display = 'none';
+        }
+
+        function showInfo(message) {
+            alert(message);
+        }
+    </script>
+</body>
+</html>
